@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>减肥之路 - 体重变化动画</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #f2f2f2;
+  color: #111;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
+}
+.header {
+  text-align: center;
+  padding: 40px 20px 20px;
+}
+.header h1 {
+  font-size: 28px;
+  color: #063c82;
+  margin-bottom: 8px;
+}
+.header p {
+  color: #828282;
+  font-size: 14px;
+}
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  padding: 20px;
+  flex-wrap: wrap;
+}
+.stat {
+  text-align: center;
+}
+.stat .value {
+  font-size: 36px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.stat .label {
+  font-size: 12px;
+  color: #828282;
+  margin-top: 4px;
+}
+.stat.current .value { color: #063c82; }
+.stat.start .value { color: #c0392b; }
+.stat.lost .value { color: #27ae60; }
+.stat.days .value { color: #e67e22; }
+#chart-container {
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+}
+.controls button {
+  background: #fff;
+  color: #111;
+  border: 1px solid #ccc;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.controls button:hover { background: #e8f0fe; border-color: #063c82; }
+.controls button.active { background: #e8f0fe; border-color: #063c82; color: #063c82; }
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.speed-control label { color: #828282; font-size: 13px; }
+.speed-control input[type="range"] {
+  width: 100px;
+  accent-color: #063c82;
+}
+.milestone-log {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 0 20px;
+}
+.milestone-log h3 {
+  color: #063c82;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.milestone-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: #555;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: all 0.4s;
+}
+.milestone-item.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+.milestone-item .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.footer {
+  text-align: center;
+  padding: 30px;
+  color: #828282;
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .header { padding: 24px 16px 12px; }
+  .header h1 { font-size: 22px; }
+  .stats-bar { gap: 16px; padding: 12px 16px; }
+  .stat .value { font-size: 24px; }
+  .stat .label { font-size: 11px; }
+  .controls { gap: 8px; padding: 12px 10px; flex-wrap: wrap; }
+  .controls button { padding: 8px 14px; font-size: 13px; }
+  .speed-control label { font-size: 12px; }
+  .speed-control input[type="range"] { width: 80px; }
+  #chart-container { padding: 0 10px; }
+  .milestone-log { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>减重之路</h1>
+  <p>2026.03.11 — 2026.12.18 每日体重记录</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat start">
+    <div class="value">185.0</div>
+    <div class="label">起始体重（斤）</div>
+  </div>
+  <div class="stat current">
+    <div class="value" id="currentWeight">185.0</div>
+    <div class="label">当前体重（斤）</div>
+  </div>
+  <div class="stat lost">
+    <div class="value" id="totalLost">0.0</div>
+    <div class="label">已减（斤）</div>
+  </div>
+  <div class="stat days">
+    <div class="value" id="dayCount">0</div>
+    <div class="label">天数</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="btnPlay">&#9654; 播放</button>
+  <button id="btnPause">&#10074;&#10074; 暂停</button>
+  <button id="btnReset">&#8634; 重置</button>
+  <div class="speed-control">
+    <label>速度</label>
+    <input type="range" id="speedSlider" min="1" max="10" value="5">
+  </div>
+</div>
+
+<div id="chart-container">
+  <canvas id="chart"></canvas>
+</div>
+
+<div class="milestone-log">
+  <h3>里程碑</h3>
+  <div id="milestones"></div>
+</div>
+
+<div class="footer">数据：每日晨起空腹体重</div>
+
+<script>
+const DATA = [
+  ["2026-03-11",185.0],["2026-03-12",184.6],["2026-03-13",185.6],["2026-03-14",184.6],
+  ["2026-03-15",185.4],["2026-03-16",185.2],["2026-03-17",185.4],["2026-03-18",185.4],
+  ["2026-03-19",185.8],["2026-03-20",184.6],["2026-03-21",184.6],["2026-03-22",184.6],
+  ["2026-03-23",184.6],["2026-03-24",184.0],["2026-03-25",183.6],["2026-03-26",183.6],
+  ["2026-03-27",183.6],["2026-03-28",183.6],["2026-03-29",183.6],["2026-03-30",183.6],
+  ["2026-03-31",185.0],
+  ["2026-04-01",185.4],["2026-04-02",185.6],["2026-04-03",185.4],["2026-04-04",185.2],
+  ["2026-04-05",184.8],["2026-04-06",184.6],["2026-04-07",184.2],["2026-04-08",184.0],
+  ["2026-04-09",183.6],["2026-04-10",183.2],["2026-04-11",183.2],["2026-04-12",183.2],
+  ["2026-04-13",183.2],["2026-04-14",183.0],["2026-04-15",182.0],["2026-04-16",182.0],
+  ["2026-04-17",182.0],["2026-04-18",181.0],["2026-04-19",181.0],["2026-04-20",181.8],
+  ["2026-04-21",180.6],["2026-04-22",180.6],["2026-04-23",179.6],["2026-04-24",179.4],
+  ["2026-04-25",179.4],["2026-04-26",180.6],["2026-04-27",180.6],["2026-04-28",180.2],
+  ["2026-04-29",179.2],["2026-04-30",178.0],
+  ["2026-05-01",178.0],["2026-05-02",178.0],["2026-05-03",178.6],["2026-05-04",177.8],
+  ["2026-05-05",176.6],["2026-05-06",176.6],["2026-05-07",176.6],["2026-05-08",176.6],
+  ["2026-05-09",176.8],["2026-05-10",176.8],["2026-05-11",175.6],["2026-05-12",176.4],
+  ["2026-05-13",175.6],["2026-05-14",175.6],["2026-05-15",175.6],["2026-05-16",175.6],
+  ["2026-05-17",176.2],["2026-05-18",174.6],["2026-05-19",174.6],["2026-05-20",174.6],
+  ["2026-05-21",174.6],["2026-05-22",174.6],["2026-05-23",174.6],["2026-05-24",174.6],
+  ["2026-05-25",174.0],["2026-05-26",172.6],["2026-05-27",172.6],["2026-05-28",172.6],
+  ["2026-05-29",172.6],["2026-05-30",171.6],["2026-05-31",171.6],
+  ["2026-06-01",171.6],["2026-06-02",170.6],["2026-06-03",172.0],["2026-06-04",172.0],
+  ["2026-06-05",170.8],["2026-06-06",170.6],["2026-06-07",170.6],["2026-06-08",170.4],
+  ["2026-06-09",170.4],["2026-06-10",170.4],["2026-06-11",170.0],["2026-06-12",170.0],
+  ["2026-06-13",169.4],["2026-06-14",170.0],["2026-06-15",170.0],["2026-06-16",170.3],
+  ["2026-06-17",169.1],["2026-06-18",169.4],["2026-06-19",168.9],["2026-06-20",168.5],
+  ["2026-06-21",168.7],["2026-06-22",168.0],["2026-06-23",167.9],["2026-06-24",168.2],
+  ["2026-06-25",168.0],["2026-06-26",168.2],["2026-06-27",168.0],["2026-06-28",168.3],
+  ["2026-06-29",167.3],["2026-06-30",167.4],
+  ["2026-07-01",166.9],["2026-07-02",167.2],["2026-07-03",167.0],["2026-07-04",166.8],
+  ["2026-07-05",166.8],["2026-07-06",166.1],["2026-07-07",166.5],["2026-07-08",166.4],
+  ["2026-07-09",165.5],["2026-07-10",165.3],["2026-07-11",165.1],["2026-07-12",166.0],
+  ["2026-07-13",165.0],["2026-07-14",165.7],["2026-07-15",165.2],["2026-07-16",164.8],
+  ["2026-07-17",164.4],["2026-07-18",165.0],["2026-07-19",165.2],["2026-07-20",165.5],
+  ["2026-07-21",164.6],["2026-07-22",165.2],["2026-07-23",165.2],["2026-07-24",164.4],
+  ["2026-07-25",163.8],["2026-07-26",163.8],["2026-07-27",164.4],["2026-07-28",163.8],
+  ["2026-07-29",164.2],["2026-07-30",165.6],["2026-07-31",164.0],
+  ["2026-08-01",165.5],["2026-08-02",165.0],["2026-08-03",165.6],["2026-08-04",164.0],
+  ["2026-08-05",164.3],["2026-08-06",164.1],["2026-08-07",163.8],["2026-08-08",164.3],
+  ["2026-08-09",163.0],["2026-08-10",161.8],["2026-08-11",161.6],["2026-08-12",162.0],
+  ["2026-08-13",162.8],["2026-08-14",162.9],["2026-08-15",162.5],["2026-08-16",163.2],
+  ["2026-08-17",163.3],["2026-08-18",163.0],["2026-08-19",163.3],["2026-08-20",162.7],
+  ["2026-08-21",163.2],["2026-08-22",162.4],["2026-08-23",161.9],["2026-08-24",163.3],
+  ["2026-08-25",161.9],["2026-08-26",163.4],["2026-08-27",163.1],["2026-08-28",163.0],
+  ["2026-08-29",162.6],["2026-08-30",162.2],["2026-08-31",161.9],
+  ["2026-09-01",162.0],["2026-09-02",162.1],["2026-09-03",162.4],["2026-09-04",161.9],
+  ["2026-09-05",161.3],["2026-09-06",161.3],["2026-09-07",161.4],["2026-09-08",162.4],
+  ["2026-09-09",161.5],["2026-09-10",162.2],["2026-09-11",162.0],["2026-09-12",162.1],
+  ["2026-09-13",161.6],["2026-09-14",162.2],["2026-09-15",162.1],["2026-09-16",161.9],
+  ["2026-09-17",162.1],["2026-09-18",162.0],["2026-09-19",161.1],["2026-09-20",162.4],
+  ["2026-09-21",162.3],["2026-09-22",161.7],["2026-09-23",162.0],["2026-09-24",161.4],
+  ["2026-09-25",161.7],["2026-09-26",163.1],["2026-09-27",163.0],["2026-09-28",162.0],
+  ["2026-09-29",162.0],["2026-09-30",161.7],
+  ["2026-10-01",162.2],["2026-10-02",162.0],["2026-10-03",161.5],["2026-10-04",161.6],
+  ["2026-10-05",162.2],["2026-10-06",161.4],["2026-10-07",162.0],["2026-10-08",162.5],
+  ["2026-10-09",161.6],["2026-10-10",161.0],["2026-10-11",160.3],["2026-10-12",159.6],
+  ["2026-10-13",160.7],["2026-10-14",160.2],["2026-10-15",160.7],["2026-10-16",160.1],
+  ["2026-10-17",159.8],["2026-10-18",159.6],["2026-10-19",159.7],["2026-10-20",160.1],
+  ["2026-10-21",160.4],["2026-10-22",159.9],["2026-10-23",160.7],["2026-10-24",159.6],
+  ["2026-10-25",160.2],["2026-10-26",159.4],["2026-10-27",160.2],["2026-10-28",160.1],
+  ["2026-10-29",158.8],["2026-10-30",158.1],["2026-10-31",158.2],
+  ["2026-11-01",158.8],["2026-11-02",158.5],["2026-11-03",159.7],["2026-11-04",159.1],
+  ["2026-11-05",159.5],["2026-11-06",160.8],["2026-11-07",161.4],["2026-11-08",160.4],
+  ["2026-11-09",160.0],["2026-11-10",159.8],["2026-11-11",159.2],["2026-11-12",159.1],
+  ["2026-11-13",159.7],["2026-11-14",159.4],["2026-11-15",160.4],["2026-11-16",159.9],
+  ["2026-11-17",159.4],["2026-11-18",159.4],["2026-11-19",159.6],["2026-11-20",159.9],
+  ["2026-11-21",161.0],["2026-11-22",160.3],["2026-11-23",159.8],["2026-11-24",161.0],
+  ["2026-11-25",161.5],["2026-11-26",160.4],["2026-11-27",163.4],["2026-11-28",161.9],
+  ["2026-11-29",161.1],["2026-11-30",160.4],
+  ["2026-12-01",160.0],["2026-12-02",159.4],["2026-12-03",160.1],["2026-12-04",159.1],
+  ["2026-12-05",158.9],["2026-12-06",159.8],["2026-12-07",160.1],["2026-12-08",159.5],
+  ["2026-12-09",159.1],["2026-12-10",159.0],["2026-12-11",159.3],["2026-12-12",158.6],
+  ["2026-12-13",158.8],["2026-12-14",158.9],["2026-12-15",158.8],["2026-12-16",159.8],
+  ["2026-12-17",159.4],["2026-12-18",159.9]
+];
+
+const MILESTONES = [
+  { weight: 180, label: "突破180斤", color: "#e67e22" },
+  { weight: 175, label: "突破175斤", color: "#e67e22" },
+  { weight: 170, label: "突破170斤", color: "#2980b9" },
+  { weight: 165, label: "突破165斤", color: "#2980b9" },
+  { weight: 160, label: "突破160斤", color: "#27ae60" },
+];
+
+const TARGET_160 = 160;
+const TARGET_150 = 150;
+
+const milestoneIndices = MILESTONES.map(ms => {
+  for (let i = 0; i < DATA.length; i++) {
+    if (DATA[i][1] <= ms.weight) return i;
+  }
+  return -1;
+});
+
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+const dpr = window.devicePixelRatio || 1;
+
+const PADDING = { top: 40, right: 30, bottom: 50, left: 55 };
+let W, H, plotW, plotH;
+
+function resize() {
+  const container = document.getElementById("chart-container");
+  const w = container.clientWidth;
+  const ratio = w < 500 ? 0.6 : 0.45;
+  const h = Math.min(450, w * ratio);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = w;
+  H = h;
+  plotW = W - PADDING.left - PADDING.right;
+  plotH = H - PADDING.top - PADDING.bottom;
+}
+
+const weights = DATA.map(d => d[1]);
+const minW = Math.floor(Math.min(...weights) - 2);
+const maxW = Math.ceil(Math.max(...weights) + 2);
+
+function weightToY(w) {
+  return PADDING.top + plotH * (1 - (w - minW) / (maxW - minW));
+}
+function indexToX(i) {
+  return PADDING.left + plotW * (i / (DATA.length - 1));
+}
+
+function weightColor(w) {
+  const t = (w - minW) / (maxW - minW);
+  const r = Math.round(39 + t * 153);
+  const g = Math.round(130 - t * 70);
+  const b = Math.round(43 + t * 87);
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawBackground() {
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = "#e8e8e8";
+  ctx.lineWidth = 1;
+  for (let w = Math.ceil(minW / 5) * 5; w <= maxW; w += 5) {
+    const y = weightToY(w);
+    ctx.beginPath();
+    ctx.moveTo(PADDING.left, y);
+    ctx.lineTo(W - PADDING.right, y);
+    ctx.stroke();
+    ctx.fillStyle = "#828282";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(w + "", PADDING.left - 8, y);
+  }
+
+  let prevMonth = "";
+  for (let i = 0; i < DATA.length; i++) {
+    const m = DATA[i][0].substring(5, 7);
+    if (m !== prevMonth) {
+      prevMonth = m;
+      const x = indexToX(i);
+      ctx.beginPath();
+      ctx.strokeStyle = "#e0e0e0";
+      ctx.moveTo(x, PADDING.top);
+      ctx.lineTo(x, H - PADDING.bottom);
+      ctx.stroke();
+      ctx.fillStyle = "#828282";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(parseInt(m) + "月", x + 15, H - PADDING.bottom + 20);
+    }
+  }
+
+  const y160 = weightToY(TARGET_160);
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = "rgba(39, 174, 96, 0.5)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(PADDING.left, y160);
+  ctx.lineTo(W - PADDING.right, y160);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(39, 174, 96, 0.8)";
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("保160", W - PADDING.right - 35, y160 - 6);
+
+  const y150 = weightToY(TARGET_150);
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = "rgba(230, 126, 34, 0.4)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(PADDING.left, y150);
+  ctx.lineTo(W - PADDING.right, y150);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "rgba(230, 126, 34, 0.7)";
+  ctx.fillText("争150", W - PADDING.right - 35, y150 - 6);
+}
+
+function movingAvg(arr, window) {
+  const result = [];
+  for (let i = 0; i < arr.length; i++) {
+    const start = Math.max(0, i - window + 1);
+    const slice = arr.slice(start, i + 1);
+    result.push(slice.reduce((a, b) => a + b, 0) / slice.length);
+  }
+  return result;
+}
+const avgWeights = movingAvg(weights, 7);
+
+let currentIndex = 0;
+let animating = false;
+let animTimer = null;
+let speed = 5;
+const triggeredMilestones = new Set();
+
+function drawFrame(upTo) {
+  drawBackground();
+
+  if (upTo >= 1) {
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(230, 126, 34, 0.45)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i <= upTo; i++) {
+      const x = indexToX(i);
+      const y = weightToY(avgWeights[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  if (upTo >= 1) {
+    ctx.beginPath();
+    for (let i = 0; i <= upTo; i++) {
+      const x = indexToX(i);
+      const y = weightToY(weights[i]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(indexToX(upTo), H - PADDING.bottom);
+    ctx.lineTo(indexToX(0), H - PADDING.bottom);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, PADDING.top, 0, H - PADDING.bottom);
+    grad.addColorStop(0, "rgba(6, 60, 130, 0.12)");
+    grad.addColorStop(1, "rgba(6, 60, 130, 0.01)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  if (upTo >= 1) {
+    for (let i = 1; i <= upTo; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = weightColor(weights[i]);
+      ctx.lineWidth = 2.5;
+      ctx.moveTo(indexToX(i - 1), weightToY(weights[i - 1]));
+      ctx.lineTo(indexToX(i), weightToY(weights[i]));
+      ctx.stroke();
+    }
+  }
+
+  for (let mi = 0; mi < MILESTONES.length; mi++) {
+    const idx = milestoneIndices[mi];
+    if (idx < 0 || idx > upTo) continue;
+    const ms = MILESTONES[mi];
+    const mx = indexToX(idx);
+    const my = weightToY(weights[idx]);
+    ctx.beginPath();
+    ctx.arc(mx, my, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+    ctx.strokeStyle = ms.color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(mx, my, 3, 0, Math.PI * 2);
+    ctx.fillStyle = ms.color;
+    ctx.fill();
+    const labelY = my + 18;
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.strokeStyle = ms.color;
+    ctx.lineWidth = 1;
+    const txt = ms.weight + "斤";
+    ctx.font = "bold 10px sans-serif";
+    const tw = ctx.measureText(txt).width + 8;
+    ctx.beginPath();
+    roundRect(ctx, mx - tw / 2, labelY - 7, tw, 14, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ms.color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(txt, mx, labelY);
+  }
+
+  const showTooltip = upTo < DATA.length - 1 || animating || dragging;
+  if (showTooltip) {
+    const cx = indexToX(upTo);
+    const cy = weightToY(weights[upTo]);
+    const glowR = 12 + Math.sin(Date.now() / 300) * 3;
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+    glow.addColorStop(0, "rgba(6, 60, 130, 0.4)");
+    glow.addColorStop(1, "rgba(6, 60, 130, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#063c82";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.strokeStyle = "#063c82";
+    ctx.lineWidth = 1;
+    const tooltipW = 130, tooltipH = 36;
+    let tx = cx - tooltipW / 2;
+    let ty = cy - tooltipH - 14;
+    if (ty < 5) ty = cy + 14;
+    if (tx < PADDING.left) tx = PADDING.left;
+    if (tx + tooltipW > W - PADDING.right) tx = W - PADDING.right - tooltipW;
+    ctx.beginPath();
+    roundRect(ctx, tx, ty, tooltipW, tooltipH, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#111";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(DATA[upTo][0] + "  " + weights[upTo] + "斤", tx + tooltipW / 2, ty + tooltipH / 2 + 4);
+  }
+
+  updateStats(upTo);
+  checkMilestones(upTo);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+}
+
+function updateStats(idx) {
+  const w = weights[idx];
+  document.getElementById("currentWeight").textContent = w.toFixed(1);
+  document.getElementById("totalLost").textContent = (185.0 - w).toFixed(1);
+  document.getElementById("dayCount").textContent = idx + 1;
+}
+
+function checkMilestones(idx) {
+  const w = weights[idx];
+  for (const ms of MILESTONES) {
+    if (w <= ms.weight && !triggeredMilestones.has(ms.weight)) {
+      triggeredMilestones.add(ms.weight);
+      addMilestoneItem(DATA[idx][0], ms.label, ms.color);
+    }
+  }
+}
+
+function addMilestoneItem(date, label, color) {
+  const container = document.getElementById("milestones");
+  const div = document.createElement("div");
+  div.className = "milestone-item";
+  div.innerHTML = `<span class="dot" style="background:${color}"></span><span>${date}  ${label}</span>`;
+  container.appendChild(div);
+  requestAnimationFrame(() => div.classList.add("show"));
+}
+
+function step() {
+  if (currentIndex >= DATA.length - 1) {
+    stopAnimation();
+    drawFrame(currentIndex);
+    return;
+  }
+  currentIndex++;
+  drawFrame(currentIndex);
+}
+
+function startAnimation() {
+  if (animating) return;
+  if (currentIndex >= DATA.length - 1) {
+    resetAnimation();
+  }
+  animating = true;
+  document.getElementById("btnPlay").classList.add("active");
+  tick();
+}
+
+function tick() {
+  if (!animating) return;
+  step();
+  const delay = Math.max(10, 200 - speed * 18);
+  animTimer = setTimeout(tick, delay);
+}
+
+function stopAnimation() {
+  animating = false;
+  clearTimeout(animTimer);
+  document.getElementById("btnPlay").classList.remove("active");
+}
+
+function resetAnimation() {
+  stopAnimation();
+  currentIndex = 0;
+  triggeredMilestones.clear();
+  document.getElementById("milestones").innerHTML = "";
+  drawFrame(0);
+}
+
+document.getElementById("btnPlay").addEventListener("click", startAnimation);
+document.getElementById("btnPause").addEventListener("click", stopAnimation);
+document.getElementById("btnReset").addEventListener("click", resetAnimation);
+document.getElementById("speedSlider").addEventListener("input", function() {
+  speed = parseInt(this.value);
+});
+
+let dragging = false;
+function scrubTo(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const ratio = (x - PADDING.left) / plotW;
+  const idx = Math.round(ratio * (DATA.length - 1));
+  const clamped = Math.max(0, Math.min(DATA.length - 1, idx));
+  if (clamped !== currentIndex) {
+    currentIndex = clamped;
+    drawFrame(currentIndex);
+  }
+}
+canvas.addEventListener("mousedown", e => { dragging = true; stopAnimation(); scrubTo(e.clientX); });
+canvas.addEventListener("mousemove", e => { if (dragging) scrubTo(e.clientX); });
+window.addEventListener("mouseup", () => { dragging = false; });
+canvas.addEventListener("touchstart", e => { e.preventDefault(); dragging = true; stopAnimation(); scrubTo(e.touches[0].clientX); }, { passive: false });
+canvas.addEventListener("touchmove", e => { if (dragging) { e.preventDefault(); scrubTo(e.touches[0].clientX); } }, { passive: false });
+canvas.addEventListener("touchend", () => { dragging = false; });
+
+window.addEventListener("resize", () => { resize(); drawFrame(currentIndex); });
+resize();
+drawFrame(0);
+startAnimation();
+</script>
+</body>
+</html>
