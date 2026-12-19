@@ -94,7 +94,7 @@ canvas {
 }
 .milestone-log {
   max-width: 600px;
-  margin: 20px auto;
+  margin: 20px auto 5px;
   padding: 0 20px;
 }
 .milestone-log h3 {
@@ -125,7 +125,7 @@ canvas {
 }
 .footer {
   text-align: center;
-  padding: 30px;
+  padding: 10px 30px 30px;
   color: #828282;
   font-size: 12px;
 }
@@ -505,10 +505,10 @@ function drawFrame(upTo) {
     ctx.arc(cx, cy, 4, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
     ctx.strokeStyle = "#063c82";
     ctx.lineWidth = 1;
-    const tooltipW = 130, tooltipH = 36;
+    const tooltipW = 130, tooltipH = 20;
     let tx = cx - tooltipW / 2;
     let ty = cy - tooltipH - 14;
     if (ty < 5) ty = cy + 14;
@@ -517,7 +517,6 @@ function drawFrame(upTo) {
     ctx.beginPath();
     roundRect(ctx, tx, ty, tooltipW, tooltipH, 6);
     ctx.fill();
-    ctx.stroke();
     ctx.fillStyle = "#111";
     ctx.font = "bold 13px sans-serif";
     ctx.textAlign = "center";
@@ -633,6 +632,33 @@ window.addEventListener("resize", () => { resize(); drawFrame(currentIndex); });
 resize();
 drawFrame(0);
 startAnimation();
+
+/* 
+ DATA 共 283 个点，动画需要走 282 步。总时间 = 282 × delay。 
+  ┌──────┬─────────────┬─────────────┐
+  │ 速度 │ 帧间隔 (ms) │ 总时间 (秒) │
+  ├──────┼─────────────┼─────────────┤
+  │  1   │     182     │    51.3     │
+  ├──────┼─────────────┼─────────────┤
+  │  2   │     164     │    46.2     │
+  ├──────┼─────────────┼─────────────┤
+  │  3   │     146     │    41.2     │
+  ├──────┼─────────────┼─────────────┤
+  │  4   │     128     │    36.1     │
+  ├──────┼─────────────┼─────────────┤
+  │  5   │     110     │    31.0     │
+  ├──────┼─────────────┼─────────────┤
+  │  6   │     92      │    25.9     │
+  ├──────┼─────────────┼─────────────┤
+  │  7   │     74      │    20.9     │
+  ├──────┼─────────────┼─────────────┤
+  │  8   │     56      │    15.8     │
+  ├──────┼─────────────┼─────────────┤
+  │  9   │     38      │    10.7     │
+  ├──────┼─────────────┼─────────────┤
+  │  10  │     20      │     5.6     │
+  └──────┴─────────────┴─────────────┘
+ */
 </script>
 </body>
 </html>
