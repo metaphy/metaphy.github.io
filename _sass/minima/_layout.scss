@@ -218,7 +218,7 @@ body.layout-home .page-content > .wrapper {
 .home {
   display: grid;
   grid-template-columns: 1fr 220px;
-  gap: $spacing-unit;
+  gap: $spacing-unit * 0.7;
   align-items: start;
 }
 
@@ -229,8 +229,9 @@ body.layout-home .page-content > .wrapper {
 .home-sidebar {
   position: sticky;
   top: $spacing-unit;
-  max-height: calc(100vh - #{$spacing-unit} * 2);
+  max-height: calc(100vh - #{$spacing-unit});
   overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .sidebar-heading {
