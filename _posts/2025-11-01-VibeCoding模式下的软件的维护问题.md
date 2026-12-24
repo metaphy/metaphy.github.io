@@ -2,7 +2,7 @@
 layout: post
 title:  "Vibe Coding模式下的软件的维护问题"
 date:   2025-11-01 00:00:00 +0800
-categories: development
+categories: programming
 ---
 
 氛围编程(Vibe Coding)是最近非常火热的一个概念，但其实质非常简单，就是在AI大模型的帮助下根据自然语言来编程；也就是以一种曲线救国的方式，实现了自然语言编程。这个词的来源如下：

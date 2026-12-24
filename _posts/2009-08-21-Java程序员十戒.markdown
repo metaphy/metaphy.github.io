@@ -2,7 +2,7 @@
 layout: post
 title: "[翻译]Java程序员十戒"
 date: 2009-08-21 13:49:00 +0800
-categories: translations
+categories: translation
 ---
 
 > 原文出处：http://www.developer.com/java/data/article.php/3612756

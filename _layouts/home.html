@@ -3,17 +3,32 @@ layout: default
 ---
 
 <div class="home">
-  {%- if page.title -%}
-    <h1 class="page-heading">{{ page.title }}</h1>
-  {%- endif -%}
+  <aside class="home-sidebar">
+    <h3 class="sidebar-heading">Categories</h3>
+    <ul class="category-list">
+      <li>
+        <a href="#" class="category-link active" data-category="all">
+          All <span class="category-count">{{ site.posts.size }}</span>
+        </a>
+      </li>
+      {%- assign sorted_cats = site.categories | sort -%}
+      {%- for cat in sorted_cats -%}
+      <li>
+        <a href="#category={{ cat[0] }}" class="category-link" data-category="{{ cat[0] }}">
+          {{ cat[0] }} <span class="category-count">{{ cat[1].size }}</span>
+        </a>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </aside>
 
-  {{ content }}
+  <div class="home-content">
+    {{ content }}
 
-  {%- if site.posts.size > 0 -%}
-    <h2 class="post-list-heading">{{ page.list_title | default: "" }}</h2>
+    {%- if site.posts.size > 0 -%}
     <ul class="post-list">
       {%- for post in site.posts -%}
-      <li>
+      <li data-category="{{ post.categories | first }}">
         {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
         <span class="post-meta">{{ post.date | date: date_format }}</span>
         <h3>
@@ -21,14 +36,39 @@ layout: default
             {{ post.title | escape }}
           </a>
         </h3>
-        {%- if site.show_excerpts -%}
-          {{ post.excerpt }}
-        {%- endif -%}
       </li>
       {%- endfor -%}
     </ul>
-
-    
-  {%- endif -%}
-
+    {%- endif -%}
+  </div>
 </div>
+
+<script>
+(function() {
+  var links = document.querySelectorAll('.category-link');
+  var posts = document.querySelectorAll('.post-list li');
+
+  function filterByCategory(category) {
+    links.forEach(function(l) {
+      l.classList.toggle('active', l.getAttribute('data-category') === category);
+    });
+    posts.forEach(function(p) {
+      p.style.display = (category === 'all' || p.getAttribute('data-category') === category) ? '' : 'none';
+    });
+  }
+
+  links.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var cat = this.getAttribute('data-category');
+      filterByCategory(cat);
+      history.replaceState(null, '', cat === 'all' ? location.pathname : '#category=' + cat);
+    });
+  });
+
+  var hash = location.hash;
+  if (hash && hash.indexOf('#category=') === 0) {
+    filterByCategory(hash.replace('#category=', ''));
+  }
+})();
+</script>

@@ -2,7 +2,7 @@
 layout: post
 title:  "[翻译]Clojure:挑战你对Java的想象力"
 date:   2009-08-31 07:15:00 +0800
-categories: translations
+categories: translation
 ---
 > 原文出处：http://www.javaworld.com/javaworld/jw-05-2009/jw-05-clojure.html  
 > 作者：Joshua Fox

@@ -2,7 +2,7 @@
 layout: post
 title:  "Claude Code的使用感悟"
 date:   2026-05-01 09:20:00 +0800
-categories: AI
+categories: ai
 ---
 
 使用Claude Code一段时间了，也写了一点东西，感触颇深。 
