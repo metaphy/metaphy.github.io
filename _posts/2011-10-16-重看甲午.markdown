@@ -2,7 +2,7 @@
 layout: post
 title:  "重看甲午"
 date:   2011-10-16 09:01:30 +0800
-categories: life
+categories: Life
 ---
 
 -佚名-

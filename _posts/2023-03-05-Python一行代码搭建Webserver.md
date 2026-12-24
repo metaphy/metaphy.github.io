@@ -2,7 +2,7 @@
 layout: post
 title: "Python一行代码搭建Webserver"
 date: 2023-03-05 12:33:00 +0800
-categories: python
+categories: Python
 --- 
 
 使用Python可以一行代码搭建一个小的web server，此web server可以对html/txt等进行渲染，对zip等进行二进制下载。

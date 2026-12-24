@@ -2,7 +2,7 @@
 layout: post
 title: "[翻译]软件设计和开发的简史"
 date: 2009-08-19 09:35:00 +0800
-categories: translation
+categories: Translations
 ---
 
 > 本文同步发布在译言。文章是关于软件设计方法论的简单介绍，源自Mark Watson的open content的一本正在写作中的书。Mark Watson是一位头发胡子皆白的grandpa级程序员，他网站有很多有趣的内容 － http://www.markwatson.com/

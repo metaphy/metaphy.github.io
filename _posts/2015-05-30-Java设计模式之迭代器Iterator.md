@@ -2,7 +2,7 @@
 layout: post
 title:  "Java设计模式之迭代器Iterator"
 date:   2015-05-30 16:40:00 +0800
-categories: java
+categories: Java
 --- 
 
 迭代器(Iterator)主要解决如何在不提供数据内部构造的情况下遍历数据。JDBC的ResultSet 就是一个迭代器，典型的方法就是：hasNext() 和 next(). 

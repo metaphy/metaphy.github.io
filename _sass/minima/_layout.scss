@@ -212,13 +212,13 @@
  * Home page layout with category sidebar
  */
 body.layout-home .page-content > .wrapper {
-  max-width: 1100px;
+  max-width: 760px;
 }
 
 .home {
   display: grid;
   grid-template-columns: 1fr 220px;
-  gap: $spacing-unit * 0.7;
+  gap: $spacing-unit * 0.4;
   align-items: start;
 }
 

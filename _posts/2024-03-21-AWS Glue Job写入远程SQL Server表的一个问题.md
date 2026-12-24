@@ -2,7 +2,7 @@
 layout: post
 title:  "AWS Glue Job写入远程SQL Server表的一个问题"
 date:   2024-03-21 12:00:00 +0800
-categories: spark
+categories: Spark
 --- 
 
 我一直在想，程序员的价值是什么？或者问题再小点，程序员的时间花在哪？程序员累，累在什么地方？ 

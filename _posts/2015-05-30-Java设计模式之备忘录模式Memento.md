@@ -2,7 +2,7 @@
 layout: post
 title:  "Java设计模式之备忘录模式Memento"
 date:   2015-05-30 16:10:00 +0800
-categories: java
+categories: Java
 --- 
 
 备忘录模式(Memento)，用于暂存一个对象的状态，以及可以恢复对象状态。比如，编辑器中的Undo，或游戏中的存档。

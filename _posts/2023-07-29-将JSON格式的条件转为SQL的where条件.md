@@ -2,7 +2,7 @@
 layout: post
 title: "将JSON格式的条件转为SQL的where条件"
 date: 2023-07-29 00:02:00 +0800
-categories: java
+categories: Java
 --- 
 
 有一需求，输入是JSON格式的条件，输出是SQL的where格式的条件。譬如输入：

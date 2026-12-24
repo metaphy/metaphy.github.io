@@ -2,7 +2,7 @@
 layout: post
 title:  "Java设计模式之原型模式Prototype"
 date:   2015-05-10 17:00:00 +0800
-categories: java
+categories: Java
 --- 
 
 创建型模式的最后一种，原型模式，跟之前几种最大的不一样的地方是，它不通过new来创建实例，而是**通过克隆已有实例来创建**。原型(prototype)在Javascript中也是随处可见，Javascript每个对象都有原型，你可以顺着找，找一条“原型链”。

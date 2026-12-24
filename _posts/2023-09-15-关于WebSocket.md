@@ -2,7 +2,7 @@
 layout: post
 title: "关于WebSocket"
 date: 2023-09-15 15:10:00 +0800
-categories: javascript
+categories: JavaScript
 --- 
 
 WebSocket是一种在单个TCP连接上进行全双工通信的网络协议。它提供了一个持久的连接，允许服务器主动向客户端推送数据，并且可以支持双向通信，使得客户端和服务器之间可以实时地进行数据交换。
