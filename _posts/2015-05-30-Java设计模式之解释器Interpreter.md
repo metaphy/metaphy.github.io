@@ -2,7 +2,7 @@
 layout: post
 title:  "Java设计模式之解释器Interpreter"
 date:   2015-05-30 15:55:00 +0800
-categories: Java
+categories: DesignPattern
 --- 
 
 呃......这是使用面向对象概念与方式，来实现一个简单语言的解释，就是一个计算机领域字面意义上的“解释器”。与使用C直接进行词法分析、语法分析不同，解释器模式会把“语法规则”转为“类层次结构”。优点是方便进行规则添加。

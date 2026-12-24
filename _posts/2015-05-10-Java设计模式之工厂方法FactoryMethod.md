@@ -2,7 +2,7 @@
 layout: post
 title:  "Java设计模式之工厂方法Factory Method"
 date:   2015-05-10 09:00:00 +0800
-categories: Java
+categories: DesignPattern
 --- 
 
 这个模式不用学习，代码写多了，自然就会写出来。

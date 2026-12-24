@@ -2,7 +2,7 @@
 layout: post
 title:  "Java设计模式之创建者模式Builder"
 date:   2015-05-10 09:11:00 +0800
-categories: Java
+categories: DesignPattern
 --- 
 
 创建者模式(Builder Pattern)是对**创建过程**的抽象。DIY不同的组装电脑，需要如下步骤：选择CPU/主板，选择内存，选择硬盘，选择机箱，选择显示器，选择鼠标键盘；最终，不同的选项，配装出不同的电脑来。

@@ -2,7 +2,7 @@
 layout: post
 title: "Java设计模式之适配器Adapter"
 date: 2015-05-20 08:00:01 +0800
-categories: Java
+categories: DesignPattern
 --- 
 
 适配器(Adapter)，顾名思义，就是把不同的接口或类“适配”到一起，让原本因接口不匹配而无法协同工作的组件能够顺畅地协作。比如家庭用电和家用电器电压不匹配时，变压器干的事情那样。

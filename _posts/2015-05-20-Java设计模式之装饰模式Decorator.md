@@ -2,7 +2,7 @@
 layout: post
 title: "Java设计模式之装饰模式Decorator"
 date: 2015-05-20 14:30:01 +0800
-categories: Java
+categories: DesignPattern
 --- 
 
 装饰器模式(Decorator)常见，尤其学习Java I/O部分那些各个类型的转换，就是典型的装饰器，比如：
