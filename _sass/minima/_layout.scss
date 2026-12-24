@@ -218,6 +218,7 @@
 
 .home {
   display: flex;
+  flex-direction: row;
   gap: $spacing-unit;
 }
 

@@ -3,25 +3,6 @@ layout: default
 ---
 
 <div class="home">
-  <aside class="home-sidebar">
-    <h3 class="sidebar-heading">Categories</h3>
-    <ul class="category-list">
-      <li>
-        <a href="#" class="category-link active" data-category="all">
-          All <span class="category-count">{{ site.posts.size }}</span>
-        </a>
-      </li>
-      {%- assign sorted_cats = site.categories | sort -%}
-      {%- for cat in sorted_cats -%}
-      <li>
-        <a href="#category={{ cat[0] }}" class="category-link" data-category="{{ cat[0] }}">
-          {{ cat[0] }} <span class="category-count">{{ cat[1].size }}</span>
-        </a>
-      </li>
-      {%- endfor -%}
-    </ul>
-  </aside>
-
   <div class="home-content">
     {{ content }}
 
@@ -41,6 +22,25 @@ layout: default
     </ul>
     {%- endif -%}
   </div>
+
+  <aside class="home-sidebar">
+    <h3 class="sidebar-heading">Categories</h3>
+    <ul class="category-list">
+      <li>
+        <a href="#" class="category-link active" data-category="all">
+          All <span class="category-count">{{ site.posts.size }}</span>
+        </a>
+      </li>
+      {%- assign sorted_cats = site.categories | sort -%}
+      {%- for cat in sorted_cats -%}
+      <li>
+        <a href="#category={{ cat[0] }}" class="category-link" data-category="{{ cat[0] }}">
+          {{ cat[0] }} <span class="category-count">{{ cat[1].size }}</span>
+        </a>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </aside>
 </div>
 
 <script>
